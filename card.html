@@ -288,54 +288,46 @@ function createCard() {
     generateQR(name, role, phone, instagram, linkedin);
 }
 
+
+
 function generateQR(name, role, phone, instagram, linkedin) {
+  const qrBox = document.getElementById("qrcode");
+  qrBox.innerHTML = "";
 
-    const qrBox = document.getElementById("qrcode");
-    qrBox.innerHTML = "";
+  if (typeof QRCode === "undefined") {
+    alert("QR library load nahi hui. Internet check karo.");
+    return;
+  }
 
-    if (typeof QRCode === "undefined") {
-        alert("QR library load nahi hui. Internet check karke refresh karo.");
-        return;
-    }
+  const profileURL = new URL(
+    "https://taviqo.github.io/taviqo1/profile.html"
+  );
 
-    let contact = [
-        "BEGIN:VCARD",
-        "VERSION:3.0",
-        "FN:" + escapeVCard(name),
-        "TITLE:" + escapeVCard(role)
-    ];
+  profileURL.searchParams.set("name", name);
+  profileURL.searchParams.set("role", role);
 
-    if (phone) {
-        contact.push("TEL;TYPE=CELL:" + escapeVCard(phone));
-    }
+  if (phone) profileURL.searchParams.set("phone", phone);
 
-    if (instagram) {
-        const username = instagram
-            .replace(/^@/, "")
-            .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "")
-            .replace(/\/$/, "");
+  if (instagram) {
+    const insta = instagram.startsWith("http")
+      ? instagram
+      : "https://www.instagram.com/" + instagram.replace(/^@/, "") + "/";
+    profileURL.searchParams.set("instagram", insta);
+  }
 
-        contact.push("URL:https://www.instagram.com/" +
-            encodeURIComponent(username));
-    }
+  if (linkedin) {
+    profileURL.searchParams.set("linkedin", linkedin);
+  }
 
-    if (linkedin) {
-        contact.push("URL:" + linkedin);
-    }
-
-    contact.push("END:VCARD");
-
-    new QRCode(qrBox, {
-        text: contact.join("\r\n"),
-        width: 200,
-        height: 200,
-        colorDark: "#000000",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.M
-    });
-}
-
-function downloadQR() {
+  new QRCode(qrBox, {
+    text: profileURL.toString(),
+    width: 200,
+    height: 200,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.M
+  });
+}function downloadQR() {
 
     const qrBox = document.getElementById("qrcode");
 
